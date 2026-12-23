@@ -1,0 +1,864 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0f172a" />
+  <title>ريفال بلاكو — إدارة المخزون والمبيعات</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --slate-900: #0f172a;
+      --slate-800: #1e293b;
+      --slate-700: #334155;
+      --slate-600: #475569;
+      --slate-500: #64748b;
+      --slate-400: #94a3b8;
+      --slate-200: #e2e8f0;
+      --slate-100: #f1f5f9;
+      --slate-50: #f8fafc;
+      --amber-500: #f59e0b;
+      --amber-400: #fbbf24;
+      --amber-600: #d97706;
+      --emerald-600: #059669;
+      --emerald-700: #047857;
+      --emerald-100: #d1fae5;
+      --emerald-50: #ecfdf5;
+      --rose-600: #e11d48;
+      --rose-700: #be123c;
+      --rose-800: #9f1239;
+      --rose-200: #fecdd3;
+      --rose-100: #ffe4e6;
+      --rose-50: #fff1f2;
+      --blue-600: #2563eb;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      font-family: "Segoe UI", "Tahoma", "Noto Sans Arabic", "Cairo", system-ui, -apple-system, sans-serif;
+      background-color: var(--bg);
+      color: var(--slate-800);
+    }
+    body { padding-bottom: 92px; }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+    .hidden { display: none !important; }
+    
+    header {
+      background-color: var(--slate-900);
+      color: #fff;
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.12);
+    }
+    .header-inner {
+      max-width: 896px;
+      margin: 0 auto;
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .header-title {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--amber-400);
+    }
+    .header-sub {
+      margin: 2px 0 0 0;
+      font-size: 11px;
+      color: #cbd5e1;
+    }
+    .date-badge {
+      font-size: 12px;
+      background: var(--slate-800);
+      padding: 4px 12px;
+      border-radius: 999px;
+      color: var(--slate-200);
+      border: 1px solid var(--slate-700);
+    }
+
+    main {
+      max-width: 896px;
+      margin: 0 auto;
+      padding: 16px 16px 0 16px;
+    }
+    .space-y-4 > * + * { margin-top: 16px; }
+    .space-y-3 > * + * { margin-top: 12px; }
+    .space-y-2 > * + * { margin-top: 8px; }
+
+    .card {
+      background: var(--surface);
+      padding: 16px;
+      border-radius: 16px;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.04);
+      border: 1px solid var(--slate-100);
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+    .grid-3 {
+      display: grid;
+      grid-template-columns: 2fr 1fr;
+      gap: 8px;
+    }
+    .stat-label { font-size: 12px; color: var(--slate-500); margin: 0; }
+    .stat-val { font-size: 18px; font-weight: 700; margin: 4px 0 0 0; }
+    .text-emerald { color: var(--emerald-600); }
+    .text-rose { color: var(--rose-600); }
+    .text-blue { color: var(--blue-600); }
+    .text-amber { color: var(--amber-600); }
+
+    .section-title {
+      font-weight: 700;
+      color: var(--slate-800);
+      font-size: 14px;
+      margin: 0 0 10px 0;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .dot-rose {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--rose-600);
+      display: inline-block;
+    }
+
+    label.field-label {
+      display: block;
+      font-size: 12px;
+      color: var(--slate-500);
+      margin-bottom: 4px;
+    }
+    input[type="text"], input[type="tel"], input[type="number"], select {
+      width: 100%;
+      background: var(--slate-50);
+      border: 1px solid var(--slate-200);
+      border-radius: 12px;
+      padding: 9px 12px;
+      font-size: 14px;
+      color: var(--slate-800);
+      font-family: inherit;
+      outline: none;
+    }
+    input:focus, select:focus {
+      border-color: var(--amber-500);
+      background: #fff;
+    }
+
+    button, .btn-label {
+      cursor: pointer;
+      border: none;
+      font-family: inherit;
+      font-weight: 700;
+      border-radius: 12px;
+      padding: 10px 14px;
+      font-size: 13px;
+      transition: opacity 0.15s;
+    }
+    button:active { opacity: 0.85; }
+    .btn-dark { background: var(--slate-800); color: #fff; width: 100%; }
+    .btn-emerald { background: var(--emerald-600); color: #fff; width: 100%; padding: 12px; font-size: 14px; }
+    .btn-amber { background: var(--amber-500); color: var(--slate-900); white-space: nowrap; }
+    .btn-light { background: var(--slate-100); color: var(--slate-700); border: 1px solid var(--slate-200); }
+    .btn-rose { background: var(--rose-600); color: #fff; }
+    .btn-emerald-soft { background: var(--emerald-50); color: var(--emerald-700); }
+
+    .flex-row { display: flex; align-items: center; gap: 8px; }
+    .flex-between { display: flex; align-items: center; justify-content: space-between; }
+    .divide-y > * + * { border-top: 1px solid var(--slate-100); }
+
+    .badge-low {
+      background: var(--rose-100);
+      color: var(--rose-700);
+      padding: 4px 10px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .badge-ok {
+      background: var(--emerald-100);
+      color: var(--emerald-700);
+      padding: 4px 10px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .filter-bar {
+      display: flex;
+      gap: 6px;
+      background: #e2e8f0;
+      padding: 4px;
+      border-radius: 12px;
+    }
+    .filter-btn {
+      flex: 1;
+      padding: 8px;
+      border-radius: 9px;
+      font-size: 12px;
+      background: transparent;
+      color: var(--slate-600);
+    }
+    .filter-btn.active {
+      background: #fff;
+      color: var(--slate-900);
+      box-shadow: 0 1px 2px rgba(0,0,0,0.08);
+    }
+    .filter-btn.active-debt {
+      background: #fff;
+      color: var(--rose-600);
+      box-shadow: 0 1px 2px rgba(0,0,0,0.08);
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.6);
+      z-index: 50;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-card {
+      background: #fff;
+      border-radius: 16px;
+      width: 100%;
+      max-width: 420px;
+      padding: 20px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+    }
+
+    nav.bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: #fff;
+      border-top: 1px solid var(--slate-200);
+      z-index: 40;
+      box-shadow: 0 -2px 10px rgba(0,0,0,0.05);
+    }
+    .nav-grid {
+      max-width: 896px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      text-align: center;
+      padding: 8px 0;
+    }
+    .nav-btn {
+      background: transparent;
+      padding: 4px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      font-size: 11px;
+      color: var(--slate-500);
+      font-weight: 500;
+    }
+    .nav-btn.active {
+      color: var(--amber-600);
+      font-weight: 700;
+    }
+    .nav-icon { font-size: 17px; }
+
+    @media print {
+      body * { visibility: hidden; }
+      #print-area, #print-area * { visibility: visible; }
+      #print-area { position: absolute; left: 0; top: 0; width: 100%; padding: 20px; background: white; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- منطقة الطباعة المخفية -->
+  <div id="print-area" class="hidden"></div>
+
+  <!-- الشريط العلوي -->
+  <header>
+    <div class="header-inner">
+      <div>
+        <h1 class="header-title">ريفال بلاكو</h1>
+        <p class="header-sub">إدارة المخزون • المبيعات • الديون</p>
+      </div>
+      <span id="current-date" class="date-badge"></span>
+    </div>
+  </header>
+
+  <!-- المحتوى الرئيسي -->
+  <main>
+
+    <!-- 1. الرئيسية (لوحة التحكم) -->
+    <section id="tab-dashboard" class="space-y-4">
+      <div class="grid-2">
+        <div class="card">
+          <p class="stat-label">إجمالي المبيعات</p>
+          <p id="stat-sales" class="stat-val text-emerald tabular-nums">0 دج</p>
+        </div>
+        <div class="card">
+          <p class="stat-label">ديون عند الزبائن</p>
+          <p id="stat-debts" class="stat-val text-rose tabular-nums">0 دج</p>
+        </div>
+        <div class="card">
+          <p class="stat-label">قيمة المخزون</p>
+          <p id="stat-stock-value" class="stat-val text-blue tabular-nums">0 دج</p>
+        </div>
+        <div class="card">
+          <p class="stat-label">نواقص المخزون</p>
+          <p id="stat-low-stock" class="stat-val text-amber tabular-nums">0</p>
+        </div>
+      </div>
+
+      <!-- تنبيهات النواقص -->
+      <div class="card">
+        <h2 class="section-title">
+          <span class="dot-rose"></span>
+          تنبيهات النواقص (أقل من 10)
+        </h2>
+        <div id="low-stock-list" class="space-y-2" style="font-size:12px;"></div>
+      </div>
+
+      <!-- آخر الفواتير -->
+      <div class="card">
+        <h2 class="section-title">آخر العمليات</h2>
+        <div id="recent-sales-list" class="divide-y"></div>
+      </div>
+
+      <!-- النسخ الاحتياطي -->
+      <div class="card space-y-2">
+        <h2 class="section-title" style="font-size:12px;">حماية البيانات (نسخ احتياطي)</h2>
+        <div class="flex-row">
+          <button onclick="exportBackup()" class="btn-light" style="flex:1;">⬇️ حفظ نسخة</button>
+          <label class="btn-light btn-label" style="flex:1; text-align:center;">
+            ⬆️ استرجاع نسخة
+            <input type="file" accept=".json" onchange="importBackup(event)" class="hidden" />
+          </label>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. نقطة البيع (فاتورة جديدة) -->
+    <section id="tab-pos" class="hidden space-y-4">
+      <div class="card space-y-3">
+        <h2 class="section-title" style="font-size:16px;">إنشاء فاتورة بيع</h2>
+        
+        <div class="grid-2">
+          <div>
+            <label class="field-label">اسم الزبون / الحرفي</label>
+            <input type="text" id="sale-customer" placeholder="زبون نقدي" />
+          </div>
+          <div>
+            <label class="field-label">رقم الهاتف (للواتساب)</label>
+            <input type="tel" id="sale-phone" placeholder="0550..." class="tabular-nums" />
+          </div>
+        </div>
+
+        <div class="grid-3">
+          <div>
+            <label class="field-label">المنتج</label>
+            <select id="sale-product-select"></select>
+          </div>
+          <div>
+            <label class="field-label">الكمية</label>
+            <input type="number" id="sale-qty" value="1" min="1" style="text-align:center;" class="tabular-nums" />
+          </div>
+        </div>
+
+        <button onclick="addToCart()" class="btn-dark">+ إضافة للفاتورة</button>
+      </div>
+
+      <!-- السلة والدفع -->
+      <div class="card space-y-3">
+        <h3 class="section-title">محتوى الفاتورة</h3>
+        <div id="cart-items" class="divide-y"></div>
+        
+        <div style="border-top:1px solid var(--slate-200); padding-top:12px;" class="space-y-2">
+          <div class="flex-between">
+            <span style="font-weight:700; font-size:14px;">المجموع الكلي:</span>
+            <span id="cart-total" style="font-size:18px; font-weight:800;" class="tabular-nums">0 دج</span>
+          </div>
+          <div class="grid-2" style="background:var(--slate-50); padding:10px; border-radius:12px; align-items:center;">
+            <div>
+              <label style="display:block; font-size:11px; color:var(--slate-500);">المبلغ المدفوع (دج)</label>
+              <input type="number" id="sale-paid" oninput="updateRemaining()" placeholder="المبلغ كاملاً" style="background:#fff; font-weight:700; color:var(--emerald-700); margin-top:4px;" class="tabular-nums" />
+            </div>
+            <div style="text-align:left;">
+              <span style="display:block; font-size:11px; color:var(--slate-500);">الباقي (كريدي)</span>
+              <span id="sale-remaining" style="font-size:16px; font-weight:700; color:var(--rose-600);" class="tabular-nums">0 دج</span>
+            </div>
+          </div>
+        </div>
+
+        <button onclick="completeSale()" class="btn-emerald">حفظ الفاتورة وتحديث المخزون</button>
+      </div>
+    </section>
+
+    <!-- 3. المخزون -->
+    <section id="tab-inventory" class="hidden space-y-4">
+      <div class="flex-row">
+        <input type="text" id="search-product" oninput="renderProducts()" placeholder="بحث في المخزون..." style="background:#fff;" />
+        <button onclick="openProductModal()" class="btn-amber">+ منتج</button>
+      </div>
+      <div id="products-list" class="space-y-3"></div>
+    </section>
+
+    <!-- 4. الديون والفواتير -->
+    <section id="tab-history" class="hidden space-y-4">
+      <div class="filter-bar">
+        <button onclick="setHistoryFilter('all')" id="filter-all" class="filter-btn active">كل الفواتير</button>
+        <button onclick="setHistoryFilter('debts')" id="filter-debts" class="filter-btn">الديون فقط (كريدي)</button>
+      </div>
+      <div id="sales-history-list" class="space-y-3"></div>
+    </section>
+
+    <!-- 5. حاسبة البلاكو بالمتر المربع -->
+    <section id="tab-calc" class="hidden space-y-4">
+      <div class="card space-y-3">
+        <h2 class="section-title" style="font-size:16px;">حاسبة مواد البلاكو (تقديرية)</h2>
+        <p style="font-size:12px; color:var(--slate-500); margin:0;">أدخل المساحة بالمتر المربع لحساب الكميات والتكلفة حسب أسعار مخزونك:</p>
+        
+        <div class="grid-2">
+          <div>
+            <label class="field-label">المساحة (م²)</label>
+            <input type="number" id="calc-area" value="20" min="1" oninput="calculatePlaco()" style="font-weight:700;" class="tabular-nums" />
+          </div>
+          <div>
+            <label class="field-label">نوع العمل</label>
+            <select id="calc-type" onchange="calculatePlaco()">
+              <option value="ceiling">سقف معلق (Plafond)</option>
+              <option value="wall">جدار فاصل (Cloison)</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="calc-results" style="background:var(--slate-50); border-radius:12px; padding:14px; font-size:14px; border:1px solid var(--slate-200);" class="space-y-2"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- نافذة إضافة / تعديل منتج -->
+  <div id="product-modal" class="modal-backdrop hidden">
+    <div class="modal-card space-y-4">
+      <h3 id="modal-title" style="margin:0; font-size:18px; font-weight:700;">إضافة منتج</h3>
+      <input type="hidden" id="prod-id" />
+      <div class="space-y-3">
+        <div>
+          <label class="field-label">اسم المنتج</label>
+          <input type="text" id="prod-name" style="background:#fff;" />
+        </div>
+        <div class="grid-2">
+          <div>
+            <label class="field-label">السعر (دج)</label>
+            <input type="number" id="prod-price" style="background:#fff;" class="tabular-nums" />
+          </div>
+          <div>
+            <label class="field-label">الكمية</label>
+            <input type="number" id="prod-stock" style="background:#fff;" class="tabular-nums" />
+          </div>
+        </div>
+        <div>
+          <label class="field-label">الوحدة</label>
+          <select id="prod-unit" style="background:#fff;">
+            <option value="لوح">لوح</option>
+            <option value="قطعة">قطعة</option>
+            <option value="علبة">علبة</option>
+            <option value="كيس">كيس</option>
+          </select>
+        </div>
+      </div>
+      <div class="flex-row" style="padding-top:8px;">
+        <button onclick="saveProduct()" class="btn-amber" style="flex:1;">حفظ</button>
+        <button onclick="closeProductModal()" class="btn-light" style="flex:1;">إلغاء</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- شريط التنقل السفلي -->
+  <nav class="bottom-nav">
+    <div class="nav-grid">
+      <button onclick="switchTab('dashboard')" id="nav-dashboard" class="nav-btn active">
+        <span class="nav-icon">📊</span><span>الرئيسية</span>
+      </button>
+      <button onclick="switchTab('pos')" id="nav-pos" class="nav-btn">
+        <span class="nav-icon">🛒</span><span>بيع</span>
+      </button>
+      <button onclick="switchTab('inventory')" id="nav-inventory" class="nav-btn">
+        <span class="nav-icon">📦</span><span>المخزون</span>
+      </button>
+      <button onclick="switchTab('history')" id="nav-history" class="nav-btn">
+        <span class="nav-icon">🧾</span><span>الديون</span>
+      </button>
+      <button onclick="switchTab('calc')" id="nav-calc" class="nav-btn">
+        <span class="nav-icon">📐</span><span>حاسبة</span>
+      </button>
+    </div>
+  </nav>
+
+  <script>
+    const defaultProducts = [
+      { id: 1, name: "لوح جبس BA13 أبيض", price: 1150, stock: 120, unit: "لوح" },
+      { id: 2, name: "لوح جبس BA13 مقاوم للرطوبة", price: 1650, stock: 45, unit: "لوح" },
+      { id: 3, name: "راي 3 متر (Rail)", price: 320, stock: 200, unit: "قطعة" },
+      { id: 4, name: "مونتون 3 متر (Montant)", price: 340, stock: 180, unit: "قطعة" },
+      { id: 5, name: "علبة براغي 25 مم", price: 950, stock: 8, unit: "علبة" },
+      { id: 6, name: "معجون الفواصل 25 كغ", price: 1400, stock: 6, unit: "كيس" }
+    ];
+
+    let products = JSON.parse(localStorage.getItem("rival_products")) || defaultProducts;
+    let sales = JSON.parse(localStorage.getItem("rival_sales")) || [];
+    let cart = [];
+    let historyFilter = 'all';
+
+    document.getElementById("current-date").textContent = new Date().toLocaleDateString("ar-DZ");
+
+    function saveData() {
+      localStorage.setItem("rival_products", JSON.stringify(products));
+      localStorage.setItem("rival_sales", JSON.stringify(sales));
+      updateAllUI();
+    }
+
+    function switchTab(tab) {
+      ["dashboard", "pos", "inventory", "history", "calc"].forEach(t => {
+        document.getElementById("tab-" + t).classList.add("hidden");
+        document.getElementById("nav-" + t).classList.remove("active");
+      });
+      document.getElementById("tab-" + tab).classList.remove("hidden");
+      document.getElementById("nav-" + tab).classList.add("active");
+      if (tab === 'calc') calculatePlaco();
+      updateAllUI();
+    }
+
+    function updateAllUI() {
+      const totalSales = sales.reduce((sum, s) => sum + s.total, 0);
+      const totalDebts = sales.reduce((sum, s) => sum + (s.remaining || 0), 0);
+      const stockValue = products.reduce((sum, p) => sum + (p.price * p.stock), 0);
+      const lowStock = products.filter(p => p.stock < 10);
+
+      document.getElementById("stat-sales").textContent = totalSales.toLocaleString() + " دج";
+      document.getElementById("stat-debts").textContent = totalDebts.toLocaleString() + " دج";
+      document.getElementById("stat-stock-value").textContent = stockValue.toLocaleString() + " دج";
+      document.getElementById("stat-low-stock").textContent = lowStock.length;
+
+      document.getElementById("low-stock-list").innerHTML = lowStock.length ? lowStock.map(p =>
+        '<div class="flex-between" style="background:var(--rose-50); color:var(--rose-800); padding:8px 12px; border-radius:12px; font-weight:500;">' +
+        '<span>' + p.name + '</span>' +
+        '<strong>المتبقي: ' + p.stock + ' ' + p.unit + '</strong>' +
+        '</div>'
+      ).join("") : '<p style="color:var(--slate-400); margin:0;">لا توجد نواقص حالياً.</p>';
+
+      document.getElementById("recent-sales-list").innerHTML = sales.length ? sales.slice(0, 4).map(s =>
+        '<div class="flex-between" style="padding:10px 0;">' +
+        '<div><p style="font-weight:700; font-size:13px; margin:0;">' + s.customer + '</p><p style="font-size:11px; color:var(--slate-400); margin:2px 0 0 0;">' + s.date + '</p></div>' +
+        '<div style="text-align:left;"><span style="font-weight:700; color:var(--emerald-600); font-size:13px; display:block;" class="tabular-nums">' + s.total.toLocaleString() + ' دج</span>' +
+        (s.remaining > 0 ? '<span style="font-size:11px; color:var(--rose-600); font-weight:700;">باقي: ' + s.remaining.toLocaleString() + ' دج</span>' : '') +
+        '</div></div>'
+      ).join("") : '<p style="color:var(--slate-400); font-size:12px; padding:8px 0; margin:0;">لا توجد مبيعات بعد.</p>';
+
+      renderProducts();
+      renderPOSSelect();
+      renderHistory();
+    }
+
+    function renderProducts() {
+      const q = document.getElementById("search-product").value.toLowerCase();
+      const filtered = products.filter(p => p.name.toLowerCase().includes(q));
+      document.getElementById("products-list").innerHTML = filtered.map(p =>
+        '<div class="card flex-between" style="padding:14px;">' +
+        '<div><h3 style="font-weight:700; font-size:14px; margin:0;">' + p.name + '</h3>' +
+        '<p style="font-size:12px; color:var(--slate-500); margin:4px 0 0 0;">السعر: <strong style="color:var(--slate-700);">' + p.price.toLocaleString() + ' دج</strong> / ' + p.unit + '</p></div>' +
+        '<div class="flex-row">' +
+        '<span class="tabular-nums ' + (p.stock < 10 ? 'badge-low' : 'badge-ok') + '">' + p.stock + ' ' + p.unit + '</span>' +
+        '<button onclick="openProductModal(' + p.id + ')" class="btn-light" style="padding:6px 8px; font-size:12px;">✏️</button>' +
+        '<button onclick="deleteProduct(' + p.id + ')" style="background:var(--rose-50); color:var(--rose-600); padding:6px 8px; font-size:12px;">🗑️</button>' +
+        '</div></div>'
+      ).join("");
+    }
+
+    function openProductModal(id = null) {
+      document.getElementById("product-modal").classList.remove("hidden");
+      if (id) {
+        const p = products.find(x => x.id === id);
+        document.getElementById("modal-title").textContent = "تعديل المنتج";
+        document.getElementById("prod-id").value = p.id;
+        document.getElementById("prod-name").value = p.name;
+        document.getElementById("prod-price").value = p.price;
+        document.getElementById("prod-stock").value = p.stock;
+        document.getElementById("prod-unit").value = p.unit;
+      } else {
+        document.getElementById("modal-title").textContent = "إضافة منتج جديد";
+        document.getElementById("prod-id").value = "";
+        document.getElementById("prod-name").value = "";
+        document.getElementById("prod-price").value = "";
+        document.getElementById("prod-stock").value = "";
+      }
+    }
+
+    function closeProductModal() { document.getElementById("product-modal").classList.add("hidden"); }
+
+    function saveProduct() {
+      const id = document.getElementById("prod-id").value;
+      const name = document.getElementById("prod-name").value.trim();
+      const price = Number(document.getElementById("prod-price").value);
+      const stock = Number(document.getElementById("prod-stock").value);
+      const unit = document.getElementById("prod-unit").value;
+      if (!name || price <= 0) return alert("يرجى إدخال الاسم والسعر.");
+
+      if (id) {
+        const idx = products.findIndex(x => x.id == id);
+        products[idx] = { id: Number(id), name, price, stock, unit };
+      } else {
+        products.push({ id: Date.now(), name, price, stock, unit });
+      }
+      closeProductModal();
+      saveData();
+    }
+
+    function deleteProduct(id) {
+      if (confirm("حذف المنتج؟")) {
+        products = products.filter(p => p.id !== id);
+        saveData();
+      }
+    }
+
+    function renderPOSSelect() {
+      document.getElementById("sale-product-select").innerHTML = products.map(p =>
+        '<option value="' + p.id + '">' + p.name + ' (' + p.price + ' دج - متوفر: ' + p.stock + ')</option>'
+      ).join("");
+    }
+
+    function getCartTotal() {
+      return cart.reduce((sum, item) => sum + (item.price * item.qty), 0);
+    }
+
+    function addToCart() {
+      const prodId = Number(document.getElementById("sale-product-select").value);
+      const qty = Number(document.getElementById("sale-qty").value);
+      const product = products.find(p => p.id === prodId);
+      if (!product || qty <= 0) return;
+      if (qty > product.stock) return alert("الكمية المتوفرة فقط: " + product.stock);
+
+      const existing = cart.find(c => c.id === prodId);
+      if (existing) {
+        if (existing.qty + qty > product.stock) return alert("تجاوزت المخزون المتوفر.");
+        existing.qty += qty;
+      } else {
+        cart.push({ id: product.id, name: product.name, price: product.price, qty });
+      }
+      renderCart();
+    }
+
+    function renderCart() {
+      const container = document.getElementById("cart-items");
+      if (!cart.length) {
+        container.innerHTML = '<p style="color:var(--slate-400); font-size:12px; padding:8px 0; margin:0;">الفاتورة فارغة.</p>';
+        document.getElementById("cart-total").textContent = "0 دج";
+        document.getElementById("sale-paid").value = "";
+        updateRemaining();
+        return;
+      }
+      container.innerHTML = cart.map((item, idx) =>
+        '<div class="flex-between" style="padding:8px 0; font-size:13px;">' +
+        '<div><p style="font-weight:700; margin:0;">' + item.name + '</p><p style="color:var(--slate-500); font-size:12px; margin:2px 0 0 0;">' + item.qty + ' × ' + item.price.toLocaleString() + ' دج</p></div>' +
+        '<div class="flex-row"><span style="font-weight:700;" class="tabular-nums">' + (item.price * item.qty).toLocaleString() + ' دج</span>' +
+        '<button onclick="cart.splice(' + idx + ', 1); renderCart();" style="background:transparent; color:var(--rose-600); padding:4px 6px;">✕</button></div></div>'
+      ).join("");
+      const total = getCartTotal();
+      document.getElementById("cart-total").textContent = total.toLocaleString() + " دج";
+      document.getElementById("sale-paid").value = total;
+      updateRemaining();
+    }
+
+    function updateRemaining() {
+      const total = getCartTotal();
+      const paidInput = document.getElementById("sale-paid").value;
+      const paid = paidInput === "" ? total : Number(paidInput);
+      const rem = Math.max(0, total - paid);
+      document.getElementById("sale-remaining").textContent = rem.toLocaleString() + " دج";
+    }
+
+    function completeSale() {
+      if (!cart.length) return alert("الفاتورة فارغة.");
+      const customer = document.getElementById("sale-customer").value.trim() || "زبون نقدي";
+      const phone = document.getElementById("sale-phone").value.trim();
+      const total = getCartTotal();
+      const paidInput = document.getElementById("sale-paid").value;
+      const paid = paidInput === "" ? total : Number(paidInput);
+      const remaining = Math.max(0, total - paid);
+
+      if (remaining > 0 && customer === "زبون نقدي") {
+        return alert("يرجى كتابة اسم الزبون لتسجيل الدين (الكريدي).");
+      }
+
+      cart.forEach(item => {
+        const prod = products.find(p => p.id === item.id);
+        if (prod) prod.stock -= item.qty;
+      });
+
+      sales.unshift({
+        id: Date.now(),
+        customer,
+        phone,
+        date: new Date().toLocaleString("ar-DZ", { dateStyle: "short", timeStyle: "short" }),
+        items: [...cart],
+        total,
+        paid,
+        remaining
+      });
+
+      cart = [];
+      document.getElementById("sale-customer").value = "";
+      document.getElementById("sale-phone").value = "";
+      renderCart();
+      saveData();
+      alert("تم حفظ الفاتورة بنجاح!");
+      switchTab("history");
+    }
+
+    function setHistoryFilter(f) {
+      historyFilter = f;
+      document.getElementById("filter-all").className = f === 'all' ? "filter-btn active" : "filter-btn";
+      document.getElementById("filter-debts").className = f === 'debts' ? "filter-btn active-debt" : "filter-btn";
+      renderHistory();
+    }
+
+    function settleDebt(saleId) {
+      const s = sales.find(x => x.id === saleId);
+      if (!s) return;
+      const amount = Number(prompt("المبلغ المتبقي على " + s.customer + " هو " + s.remaining + " دج.\nأدخل المبلغ المدفوع الآن:", s.remaining));
+      if (amount > 0) {
+        s.paid += Math.min(amount, s.remaining);
+        s.remaining = Math.max(0, s.total - s.paid);
+        saveData();
+      }
+    }
+
+    function shareWhatsApp(saleId) {
+      const s = sales.find(x => x.id === saleId);
+      if (!s) return;
+      let msg = "*محل ريفال بلاكو — وصل بيع*\n";
+      msg += "الزبون: " + s.customer + "\nالتاريخ: " + s.date + "\n------------------\n";
+      s.items.forEach(i => { msg += "• " + i.name + ": " + i.qty + " × " + i.price + " = " + (i.qty * i.price) + " دج\n"; });
+      msg += "------------------\n*المجموع: " + s.total.toLocaleString() + " دج*\n";
+      if (s.remaining > 0) msg += "المدفوع: " + s.paid.toLocaleString() + " دج\n*الباقي (دين): " + s.remaining.toLocaleString() + " دج*";
+
+      const phone = s.phone ? s.phone.replace(/^0/, "213") : "";
+      window.open("https://wa.me/" + phone + "?text=" + encodeURIComponent(msg), "_blank");
+    }
+
+    function printInvoice(saleId) {
+      const s = sales.find(x => x.id === saleId);
+      if (!s) return;
+      const printDiv = document.getElementById("print-area");
+      printDiv.classList.remove("hidden");
+      printDiv.innerHTML =
+        '<div style="font-family: Tahoma, sans-serif; direction: rtl; border: 1px solid #ccc; padding: 20px;">' +
+        '<h2 style="text-align:center; margin:0;">ريفال بلاكو — مواد البناء والجبس</h2>' +
+        '<p style="text-align:center; font-size:12px; color:#555;">وصل بيع رقم #' + String(s.id).slice(-5) + '</p>' +
+        '<p><strong>الزبون:</strong> ' + s.customer + ' | <strong>التاريخ:</strong> ' + s.date + '</p>' +
+        '<table style="width:100%; border-collapse: collapse; margin-top:10px; font-size:13px;" border="1" cellpadding="6">' +
+        '<thead><tr style="background:#f1f5f9;"><th>المنتج</th><th>الكمية</th><th>السعر</th><th>المجموع</th></tr></thead>' +
+        '<tbody>' + s.items.map(i => '<tr><td>' + i.name + '</td><td>' + i.qty + '</td><td>' + i.price + ' دج</td><td>' + (i.qty * i.price) + ' دج</td></tr>').join("") + '</tbody>' +
+        '</table>' +
+        '<h3 style="text-align:left; margin-top:15px;">المجموع الكلي: ' + s.total.toLocaleString() + ' دج</h3>' +
+        (s.remaining > 0 ? '<p style="text-align:left; color:red;">المدفوع: ' + s.paid + ' دج | الباقي: ' + s.remaining + ' دج</p>' : '') +
+        '</div>';
+      window.print();
+      printDiv.classList.add("hidden");
+    }
+
+    function renderHistory() {
+      const list = historyFilter === 'debts' ? sales.filter(s => s.remaining > 0) : sales;
+      document.getElementById("sales-history-list").innerHTML = list.length ? list.map(s =>
+        '<div class="card space-y-2" style="border-color:' + (s.remaining > 0 ? 'var(--rose-200)' : 'var(--slate-100)') + ';">' +
+        '<div class="flex-between" style="align-items:flex-start;">' +
+        '<div><h4 style="font-weight:700; font-size:14px; margin:0;">' + s.customer + '</h4><span style="font-size:11px; color:var(--slate-400);">' + s.date + '</span></div>' +
+        '<div style="text-align:left;"><span style="font-weight:700; font-size:14px; display:block;" class="tabular-nums">' + s.total.toLocaleString() + ' دج</span>' +
+        (s.remaining > 0
+          ? '<span class="badge-low" style="font-size:11px; padding:2px 8px;">دين: ' + s.remaining.toLocaleString() + ' دج</span>'
+          : '<span class="badge-ok" style="font-size:10px; padding:2px 8px;">خالص</span>') +
+        '</div></div>' +
+        '<ul style="font-size:12px; color:var(--slate-600); border-top:1px solid var(--slate-100); padding:8px 0 0 0; margin:0; list-style:none;" class="space-y-2">' +
+        s.items.map(i => '<li>• ' + i.name + ' (' + i.qty + ' × ' + i.price + ' دج)</li>').join("") +
+        '</ul>' +
+        '<div class="flex-row" style="padding-top:6px; border-top:1px solid var(--slate-100);">' +
+        (s.remaining > 0 ? '<button onclick="settleDebt(' + s.id + ')" class="btn-rose" style="flex:1; padding:7px; font-size:12px;">تسديد دفعة</button>' : '') +
+        '<button onclick="shareWhatsApp(' + s.id + ')" class="btn-emerald-soft" style="flex:1; padding:7px; font-size:12px;">واتساب</button>' +
+        '<button onclick="printInvoice(' + s.id + ')" class="btn-light" style="flex:1; padding:7px; font-size:12px;">طباعة PDF</button>' +
+        '</div></div>'
+      ).join("") : '<p style="color:var(--slate-400); font-size:14px; text-align:center; padding:24px 0;">لا توجد سجلات مطابقة.</p>';
+    }
+
+    function calculatePlaco() {
+      const area = Number(document.getElementById("calc-area").value) || 0;
+      const type = document.getElementById("calc-type").value;
+
+      const boards = Math.ceil(area / 3);
+      const rails = Math.ceil((area * (type === 'ceiling' ? 0.8 : 1.0)) / 3);
+      const montants = Math.ceil((area * (type === 'ceiling' ? 2.2 : 2.5)) / 3);
+      const screwBoxes = Math.ceil((area * 18) / 1000);
+      const compoundBags = Math.ceil(area / 30);
+
+      const pBoard = products[0]?.price || 1150;
+      const pRail = products[2]?.price || 320;
+      const pMontant = products[3]?.price || 340;
+      const pScrew = products[4]?.price || 950;
+      const pBag = products[5]?.price || 1400;
+
+      const estTotal = (boards * pBoard) + (rails * pRail) + (montants * pMontant) + (screwBoxes * pScrew) + (compoundBags * pBag);
+
+      document.getElementById("calc-results").innerHTML =
+        '<div class="flex-between"><span>ألواح الجبس (BA13):</span><strong>' + boards + ' لوح</strong></div>' +
+        '<div class="flex-between"><span>راي (Rail 3m):</span><strong>' + rails + ' قطعة</strong></div>' +
+        '<div class="flex-between"><span>مونتون (Montant 3m):</span><strong>' + montants + ' قطعة</strong></div>' +
+        '<div class="flex-between"><span>علب براغي (1000 قطعة):</span><strong>' + screwBoxes + ' علبة</strong></div>' +
+        '<div class="flex-between"><span>معجون الفواصل (25 كغ):</span><strong>' + compoundBags + ' كيس</strong></div>' +
+        '<div class="flex-between" style="border-top:1px solid var(--slate-200); padding-top:8px; margin-top:8px; font-size:15px; color:var(--emerald-700);">' +
+        '<span style="font-weight:700;">التكلفة التقديرية:</span>' +
+        '<strong class="tabular-nums">' + estTotal.toLocaleString() + ' دج</strong>' +
+        '</div>';
+    }
+
+    function exportBackup() {
+      const data = JSON.stringify({ products, sales });
+      const blob = new Blob([data], { type: "application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "rival-placo-backup-" + new Date().toISOString().slice(0, 10) + ".json";
+      a.click();
+    }
+
+    function importBackup(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(ev) {
+        try {
+          const parsed = JSON.parse(ev.target.result);
+          if (parsed.products && parsed.sales) {
+            products = parsed.products;
+            sales = parsed.sales;
+            saveData();
+            alert("تم استرجاع البيانات بنجاح!");
+          }
+        } catch {
+          alert("ملف النسخة الاحتياطية غير صالح.");
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    updateAllUI();
+  </script>
+</body>
+</html>
